@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "kdf": "scrypt",
+  "salt": "EuZ+rtR6Z/k/+lOm+52bHg==",
+  "iv": "FCmf5lg3GEqTtudd",
+  "tag": "v/E4BSKcsYbbrX2FMDe/0Q==",
+  "ciphertext": "w2WDXtBf02gKZzTFfMzlGu8Mds8XPyrF92rBfXNJ142Z3biL1NU2IZSN9FC2lIf43Y/MDvq7x4UxnF3uNf9qn7uurYb3f63orJvwicoCCTvU54HLXMt3yfY6PKorbLruQQWGRwnw4SEIea6pmqf63XW6FfWLJiZdwpgKS9RHt/sw+KDYktwkivxyyxwQTW2C5bHCvZnXfjjaBNqGhFP5zsdH"
+}

@@ -1,0 +1,87 @@
+import cloudflare from "@cloudflare/oxlint-config";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [cloudflare],
+  env: cloudflare.env,
+  options: { typeAware: true },
+  ignorePatterns: [
+    ...(cloudflare.ignorePatterns ?? []),
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "tools/oxlint/anti-slop/**",
+    "tools/oxlint/landmines/**",
+  ],
+  jsPlugins: [
+    { name: "anti-slop", specifier: "./tools/oxlint/anti-slop/index.ts" },
+    { name: "anti-slop-effect", specifier: "./tools/oxlint/anti-slop/effect/index.ts" },
+    { name: "effect-tests", specifier: "./tools/oxlint/effect-tests.ts" },
+    { name: "directive-reason", specifier: "./tools/oxlint/directive-reason.ts" },
+    { name: "boundaries", specifier: "./tools/oxlint/boundaries.ts" },
+    { name: "landmines", specifier: "./tools/oxlint/landmines/index.ts" },
+  ],
+  rules: {
+    "no-debugger": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-non-null-assertion": "error",
+    "quality/no-known-value-widening": "off",
+    "oxc/no-accumulating-spread": "error",
+    "anti-slop/no-array-filter-map": "error",
+    "anti-slop/no-reduce-accumulator-copy": "error",
+    "anti-slop/no-chained-type-assertions": "error",
+    "anti-slop/no-conditional-empty-object-spread": "error",
+    "anti-slop/no-known-value-widening": "error",
+    "anti-slop/no-module-mocking": "error",
+    "anti-slop/no-object-parameters": "error",
+    "anti-slop/no-reflect-apply": "error",
+    "anti-slop/no-reflect-get": "error",
+    "anti-slop/no-runtime-typeof": "error",
+    "anti-slop/no-shape-in-symbol-names": "error",
+    "anti-slop/no-unknown-parameters": "error",
+    "anti-slop/no-unknown-returns": "error",
+    "anti-slop/no-unknown-type-aliases": "error",
+    "anti-slop/no-unsafe-dictionary-type": "error",
+    "anti-slop/no-widen-then-assert": "error",
+    "anti-slop/require-readable-spacing": "warn",
+    "anti-slop/require-safety-comment-for-type-assertion": "error",
+    "anti-slop-effect/no-manual-effect-error-tag": "error",
+    "anti-slop-effect/no-manual-tag-comparison": "error",
+    "anti-slop-effect/no-manual-tagged-construction": "error",
+    "anti-slop-effect/no-service-constructor-imports": "error",
+    "anti-slop-effect/prefer-effect-match": "error",
+    "effect-tests/no-manual-effect-runtime-in-tests": "error",
+    "directive-reason/require-reason": "error",
+    "boundaries/no-server-imports-in-client": "error",
+    "landmines/no-fixed-sleep": "warn",
+    "landmines/no-flake-masking": "error",
+    "landmines/no-flake-masking-timeout": ["warn", { check: "timeout" }],
+    "landmines/no-test-doubles": "warn",
+    "landmines/no-unsignaled-poll": "error",
+  },
+  overrides: [
+    {
+      files: ["src/**/*.tsx"],
+      rules: {
+        // OpenTUI host elements use terminal layout props instead of DOM attributes.
+        "react/no-unknown-property": "off",
+      },
+    },
+    {
+      files: ["tools/oxlint/*.ts"],
+      rules: {
+        "anti-slop/require-readable-spacing": "off",
+        "anti-slop/no-runtime-typeof": "off",
+      },
+    },
+    {
+      files: ["**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+      rules: {
+        "@nkzw/no-instanceof": "off",
+        "anti-slop-effect/no-manual-tagged-construction": "off",
+        "anti-slop/no-known-value-widening": "off",
+      },
+    },
+  ],
+});

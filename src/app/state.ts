@@ -1,5 +1,6 @@
-import * as Atom from "effect/reactivity/Atom"
-import { emptyEntry, type Entry, type EntryField } from "../domain.js"
+import { make } from "effect/reactivity/Atom";
+import { emptyEntry } from "../domain.ts";
+import type { Entry, EntryField } from "../domain.ts";
 
 export type Screen =
   | "loading"
@@ -9,45 +10,45 @@ export type Screen =
   | "editing"
   | "assign-group"
   | "rename-entry"
-  | "confirm-delete"
+  | "confirm-delete";
 
 export interface AppState {
-  readonly screen: Screen
-  readonly vaultExists: boolean
-  readonly entries: readonly Entry[]
-  readonly selected: number
-  readonly groupFilter: string
-  readonly showPassword: boolean
-  readonly input: string
-  readonly addEntry: Entry
-  readonly addField: EntryField
-  readonly status: string
-  readonly error: string | null
-  readonly notification: Notification | null
-  readonly quitting: boolean
-  readonly masterPassword: string
+  readonly screen: Screen;
+  readonly vaultExists: boolean;
+  readonly entries: ReadonlyArray<Entry>;
+  readonly selected: number;
+  readonly groupFilter: string;
+  readonly showPassword: boolean;
+  readonly input: string;
+  readonly addEntry: Entry;
+  readonly addField: EntryField;
+  readonly status: string;
+  readonly error: string | null;
+  readonly notification: Notification | null;
+  readonly quitting: boolean;
+  readonly masterPassword: string;
 }
 
 export interface Notification {
-  readonly id: number
-  readonly message: string
-  readonly type: "success" | "error"
+  readonly id: number;
+  readonly message: string;
+  readonly type: "success" | "error";
 }
 
-let notificationId = 0
+let notificationId = 0;
 
 export const withNotification = (
   state: AppState,
   message: string,
-  type: Notification["type"] = "success"
+  type: Notification["type"] = "success",
 ): AppState => ({
   ...state,
   status: message,
   error: type === "error" ? message : null,
-  notification: { id: ++notificationId, message, type }
-})
+  notification: { id: ++notificationId, message, type },
+});
 
-export const allGroupsFilter = "All groups"
+export const allGroupsFilter = "All groups";
 
 export const initialState: AppState = {
   screen: "loading",
@@ -63,23 +64,25 @@ export const initialState: AppState = {
   error: null,
   notification: null,
   quitting: false,
-  masterPassword: ""
-}
+  masterPassword: "",
+};
 
-export const appState = Atom.make(initialState)
+export const appState = make(initialState);
 
 export const updateState = (state: AppState, patch: Partial<AppState>): AppState => ({
   ...state,
-  ...patch
-})
+  ...patch,
+});
 
-export const groupsFor = (entries: readonly Entry[]): readonly string[] =>
-  [allGroupsFilter, ...new Set(entries.map((entry) => entry.group?.trim() || "Personal"))]
+export const groupsFor = (entries: ReadonlyArray<Entry>): ReadonlyArray<string> => [
+  allGroupsFilter,
+  ...new Set(entries.map((entry) => entry.group?.trim() || "Personal")),
+];
 
-export const visibleEntries = (state: AppState): readonly Entry[] =>
+export const visibleEntries = (state: AppState): ReadonlyArray<Entry> =>
   state.groupFilter === allGroupsFilter
     ? state.entries
-    : state.entries.filter((entry) => (entry.group?.trim() || "Personal") === state.groupFilter)
+    : state.entries.filter((entry) => (entry.group?.trim() || "Personal") === state.groupFilter);
 
 export const selectedEntry = (state: AppState): Entry | undefined =>
-  visibleEntries(state)[state.selected]
+  visibleEntries(state)[state.selected];

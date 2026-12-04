@@ -1,19 +1,23 @@
 #!/usr/bin/env bun
-import { chmod, mkdir, writeFile } from "node:fs/promises"
-import { homedir } from "node:os"
-import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { BunFileSystem, BunPath, BunRuntime } from "@effect/platform-bun";
+import { Console, Effect, FileSystem, Path } from "effect";
+import { homedir } from "node:os";
 
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const destination = join(homedir(), ".local", "bin", "vault")
+const quote = (value: string) => `'${value.replaceAll("'", String.raw`'\''`)}'`;
 
-const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`
-const launcher = `#!/bin/sh
-exec ${quote(process.execPath)} ${quote(join(projectRoot, "src", "main.tsx"))} "$@"
-`
+const install = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const paths = yield* Path.Path;
+  const bin = paths.join(homedir(), ".local", "bin");
+  const destination = paths.join(bin, "vault");
+  const main = paths.resolve(import.meta.dirname, "..", "src", "main.tsx");
+  const launcher = `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(main)} "$@"\n`;
 
-await mkdir(dirname(destination), { recursive: true })
-await writeFile(destination, launcher, { mode: 0o755 })
-await chmod(destination, 0o755)
-console.log(`Installed ${destination}`)
-console.log("Run `vault` from any directory to open the password manager.")
+  yield* fs.makeDirectory(bin, { recursive: true });
+  yield* fs.writeFileString(destination, launcher, { mode: 0o755 });
+  yield* fs.chmod(destination, 0o755);
+  yield* Console.log(`Installed ${destination}`);
+  yield* Console.log("Run `vault` from any directory to open the password manager.");
+});
+
+BunRuntime.runMain(install.pipe(Effect.provide([BunFileSystem.layer, BunPath.layer])));

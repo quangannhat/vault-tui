@@ -6,11 +6,14 @@ password using scrypt.
 
 ## Run
 
+Install Node 24.18 or newer, pnpm 11.29.0, and Bun.
+
 ```sh
-bun install
-bun run install:cli
-vault
+pnpm install --frozen-lockfile
+pnpm start
 ```
+
+Run `pnpm install:cli` to install the global `vault` command.
 
 The installer creates `~/.local/bin/vault`, which launches the TUI from any
 working directory. Ensure `~/.local/bin` is on your `PATH`.
@@ -52,3 +55,18 @@ unlock the vault. This is an early personal tool, not a professionally audited
 password manager. It does not yet include automatic locking, secure-memory
 guarantees, backups, or recovery if the master password is lost. Clipboard
 clearing is best effort. Keep a secure backup of the encrypted vault file.
+
+## Development
+
+Run `pnpm check` for Effect and TypeScript diagnostics, type-aware lint,
+formatting, and Vitest. Use `pnpm dev` to run the TUI in Bun watch mode.
+
+### Effect solutions index
+
+- `src/services/Vault.ts` uses `Schema.fromJsonString` for the existing vault
+  format and `FileSystem.makeTempFileScoped` for atomic replacement with
+  temporary file cleanup.
+- `src/app/actions.ts` supplies the Bun filesystem and path layers to the
+  vault service. The vault service remains independent of the Bun runtime.
+- `src/services/Keychain.ts` wraps `Bun.secrets` at the OS boundary and
+  exposes typed Effect errors to the app.
