@@ -62,13 +62,6 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ["src/**/*.tsx"],
-      rules: {
-        // OpenTUI host elements use terminal layout props instead of DOM attributes.
-        "react/no-unknown-property": "off",
-      },
-    },
-    {
       files: ["tools/oxlint/*.ts"],
       rules: {
         "anti-slop/require-readable-spacing": "off",

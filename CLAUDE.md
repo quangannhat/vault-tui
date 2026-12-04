@@ -1,7 +1,7 @@
 # Agent guide
 
 Vault TUI uses Effect services for vault storage, the clipboard, web links, and
-the OS keychain. OpenTUI and its React renderer run on Bun. Keep existing
+the OS keychain. Effect UI renders through the OpenTUI host on Bun. Keep existing
 version 1 vaults readable, including entries saved without a group.
 
 ## Find your bearings

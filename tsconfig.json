@@ -19,21 +19,20 @@
         "allowedUnstableApis": [
           "@effect/vitest",
           "@effect/platform-bun",
-          "@effect/atom-react",
-          "effect/reactivity",
           "effect/FileSystem",
-          "effect/Path"
+          "effect/Path",
+          "effect/ui",
+          "@effect/ui-opentui"
         ],
         "diagnosticSeverity": {
           "floatingEffect": "error",
           "missingEffectContext": "error",
           "missingEffectError": "error",
           "leakingRequirements": "error"
-        }
+        },
+        "allowedExperimentalApis": ["@effect/ui-opentui"]
       }
-    ],
-    "jsx": "react-jsx",
-    "jsxImportSource": "@opentui/react"
+    ]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "tools/oxlint/*.ts", "src/**/*.tsx", "scripts/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "tools/oxlint/*.ts", "scripts/**/*.ts", "src/main.tsx"]
 }

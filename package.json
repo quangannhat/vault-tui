@@ -4,23 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "bun src/main.tsx",
+    "start": "bun src/main.ts",
     "typecheck": "effect-tsrs diagnostics --project tsconfig.json --strict --type-check",
     "lint": "oxlint --type-aware .",
     "format:check": "oxfmt --check .",
     "format": "oxfmt .",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
-    "dev": "bun --watch src/main.tsx",
+    "dev": "bun --watch src/main.ts",
     "install:cli": "bun scripts/install-cli.ts"
   },
   "dependencies": {
-    "@effect/atom-react": "4.2.0",
     "@effect/platform-bun": "4.2.0",
-    "@opentui/core": "0.9.5",
-    "@opentui/react": "0.9.5",
-    "effect": "4.2.0",
-    "react": "^19.3.1"
+    "@effect/ui-opentui": "4.2.0",
+    "@opentui/core": "0.9.12",
+    "effect": "4.2.0"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "0.2.0",
@@ -28,7 +26,6 @@
     "@oxlint/plugins": "1.96.0",
     "@types/bun": "^1.4.5",
     "@types/node": "24.19.4",
-    "@types/react": "^19.3.0",
     "@yielded/effect-tsrs": "0.2.3",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",

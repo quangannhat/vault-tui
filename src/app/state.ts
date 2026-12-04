@@ -1,51 +1,72 @@
-import { make } from "effect/reactivity/Atom";
-import { emptyEntry } from "../domain.ts";
-import type { Entry, EntryField } from "../domain.ts";
+import { Redacted, Schema } from "effect";
 
-export type Screen =
-  | "loading"
-  | "master-password"
-  | "unlocked"
-  | "adding"
-  | "editing"
-  | "assign-group"
-  | "rename-entry"
-  | "confirm-delete";
+import { emptyEntry, EntrySchema, entryFields } from "../domain.ts";
+import type { Entry } from "../domain.ts";
 
-export interface AppState {
-  readonly screen: Screen;
-  readonly vaultExists: boolean;
-  readonly entries: ReadonlyArray<Entry>;
-  readonly selected: number;
-  readonly groupFilter: string;
-  readonly showPassword: boolean;
-  readonly input: string;
-  readonly addEntry: Entry;
-  readonly addField: EntryField;
-  readonly status: string;
-  readonly error: string | null;
-  readonly notification: Notification | null;
-  readonly quitting: boolean;
-  readonly masterPassword: string;
-}
+export const UiEntrySchema = Schema.Struct({
+  ...EntrySchema.fields,
+  password: Schema.Redacted(Schema.String),
+});
 
-export interface Notification {
-  readonly id: number;
-  readonly message: string;
-  readonly type: "success" | "error";
-}
+type UiEntry = typeof UiEntrySchema.Type;
 
-let notificationId = 0;
+export const protectEntry = (entry: Entry): UiEntry => ({
+  ...entry,
+  password: Redacted.make(entry.password),
+});
+
+export const exposeEntry = (entry: UiEntry): Entry => ({
+  ...entry,
+  password: Redacted.value(entry.password),
+});
+
+export const AppStateSchema = Schema.Struct({
+  screen: Schema.Literals([
+    "loading",
+    "master-password",
+    "unlocked",
+    "adding",
+    "editing",
+    "assign-group",
+    "rename-entry",
+    "confirm-delete",
+  ]),
+  vaultExists: Schema.Boolean,
+  entries: Schema.Array(UiEntrySchema),
+  selected: Schema.Finite,
+  groupFilter: Schema.String,
+  showPassword: Schema.Boolean,
+  input: Schema.Redacted(Schema.String),
+  addEntry: UiEntrySchema,
+  addField: Schema.Literals(entryFields),
+  status: Schema.String,
+  error: Schema.NullOr(Schema.String),
+  notification: Schema.NullOr(
+    Schema.Struct({
+      id: Schema.Finite,
+      message: Schema.String,
+      type: Schema.Literals(["success", "error"]),
+    }),
+  ),
+  notificationId: Schema.Finite,
+  masterPassword: Schema.Redacted(Schema.String),
+  helpOpen: Schema.Boolean,
+  busy: Schema.Boolean,
+  quitRequested: Schema.Boolean,
+});
+
+export type AppState = typeof AppStateSchema.Type;
 
 export const withNotification = (
   state: AppState,
   message: string,
-  type: Notification["type"] = "success",
+  type: "success" | "error" = "success",
 ): AppState => ({
   ...state,
   status: message,
   error: type === "error" ? message : null,
-  notification: { id: ++notificationId, message, type },
+  notificationId: state.notificationId + 1,
+  notification: { id: state.notificationId + 1, message, type },
 });
 
 export const allGroupsFilter = "All groups";
@@ -57,32 +78,28 @@ export const initialState: AppState = {
   selected: 0,
   groupFilter: allGroupsFilter,
   showPassword: false,
-  input: "",
-  addEntry: emptyEntry(),
+  input: Redacted.make(""),
+  addEntry: protectEntry(emptyEntry()),
   addField: "title",
   status: "Loading vault…",
   error: null,
   notification: null,
-  quitting: false,
-  masterPassword: "",
+  notificationId: 0,
+  masterPassword: Redacted.make(""),
+  helpOpen: false,
+  busy: true,
+  quitRequested: false,
 };
 
-export const appState = make(initialState);
-
-export const updateState = (state: AppState, patch: Partial<AppState>): AppState => ({
-  ...state,
-  ...patch,
-});
-
-export const groupsFor = (entries: ReadonlyArray<Entry>): ReadonlyArray<string> => [
+export const groupsFor = (entries: ReadonlyArray<UiEntry>): ReadonlyArray<string> => [
   allGroupsFilter,
   ...new Set(entries.map((entry) => entry.group?.trim() || "Personal")),
 ];
 
-export const visibleEntries = (state: AppState): ReadonlyArray<Entry> =>
+export const visibleEntries = (state: AppState): ReadonlyArray<UiEntry> =>
   state.groupFilter === allGroupsFilter
     ? state.entries
     : state.entries.filter((entry) => (entry.group?.trim() || "Personal") === state.groupFilter);
 
-export const selectedEntry = (state: AppState): Entry | undefined =>
+export const selectedEntry = (state: AppState): UiEntry | undefined =>
   visibleEntries(state)[state.selected];

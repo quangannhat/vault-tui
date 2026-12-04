@@ -1,12 +1,12 @@
 # PWD — personal password manager
 
-A local terminal password manager built with Bun, OpenTUI, React, and Effect.
+A local terminal password manager built with Bun and Effect UI’s OpenTUI host.
 Vault data is encrypted with AES-256-GCM; a key is derived from the master
 password using scrypt.
 
 ## Run
 
-Install Node 24.18 or newer, pnpm 11.29.0, and Bun.
+Install Node 24.18 or newer, pnpm 11.29.0, and Bun 1.3.14 or newer.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -66,6 +66,9 @@ formatting, and Vitest. Use `pnpm dev` to run the TUI in Bun watch mode.
 - `src/services/Vault.ts` uses `Schema.fromJsonString` for the existing vault
   format and `FileSystem.makeTempFileScoped` for atomic replacement with
   temporary file cleanup.
+- `src/app/App.ts` mounts an Effect UI component with OpenTUI keyboard and paste
+  subscriptions. Vault operations run as commands and update the model when they
+  complete. Password fields and input payloads use `Schema.Redacted`.
 - `src/app/actions.ts` supplies the Bun filesystem and path layers to the
   vault service. The vault service remains independent of the Bun runtime.
 - `src/services/Keychain.ts` wraps `Bun.secrets` at the OS boundary and

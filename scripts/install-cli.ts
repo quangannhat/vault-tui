@@ -10,7 +10,7 @@ const install = Effect.gen(function* () {
   const paths = yield* Path.Path;
   const bin = paths.join(homedir(), ".local", "bin");
   const destination = paths.join(bin, "vault");
-  const main = paths.resolve(import.meta.dirname, "..", "src", "main.tsx");
+  const main = paths.resolve(import.meta.dirname, "..", "src", "main.ts");
   const launcher = `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(main)} "$@"\n`;
 
   yield* fs.makeDirectory(bin, { recursive: true });
